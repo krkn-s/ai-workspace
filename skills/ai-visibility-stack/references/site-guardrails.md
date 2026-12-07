@@ -76,7 +76,7 @@ Treat WebMCP and other agent protocols as experimental. Do not build a site arou
 
 After a rebuild or redesign, verify that:
 
-- main content is still readable without JavaScript
+- important content and actions are checked in the served HTML and after rendering, with JavaScript-only limitations recorded
 - machine-readable files still resolve
 - schema still matches the visible page
 - titles and descriptions were not reset to placeholders

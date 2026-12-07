@@ -78,7 +78,7 @@ Group topics by cluster and intent. Prioritize by business value, feasibility, a
 
 ### AEO/GEO Visibility Plan
 
-Map target questions, current answer surfaces, competitors cited, citation sources, missing content, off-site opportunities, and tracking method. Add a retrieval check: is the page renderable, crawlable, and returned by the engine's own search at all. Weight the plan toward one page per main question and toward the third-party formats that carry most citations: comparison pages, listicles, review roundups.
+Map target questions, current answer surfaces, competitors cited, citation sources, missing content, off-site opportunities, and tracking method. Add a retrieval check: is the page renderable, crawlable, and returned by the engine's own search at all. Weight the plan toward one strong page per distinct intent, keeping natural follow-up questions on that page unless their intent differs. Include the third-party formats that carry most citations: comparison pages, listicles, review roundups.
 
 ## Quality Bar
 

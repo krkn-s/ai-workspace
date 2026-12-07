@@ -62,7 +62,7 @@ Use these templates as compact working formats. Adapt headings to the user's lan
 ```markdown
 ## [Main question]
 
-[Answer in 40-80 words. Be specific, accurate, and usable without the rest of the page.]
+[Answer directly and completely. One short paragraph is often enough; use only the length the question needs.]
 
 In practice:
 
@@ -118,29 +118,3 @@ Important nuance: [limitation, exception, or decision criterion].
 - Brand fit: Is this brand SEO, non-brand SEO, or a mixed-intent page?
 - CTA: Does the next step match user readiness?
 - Maintenance: What should be updated and when?
-
-## 30-Day SEO/AEO Action Plan
-
-### Week 1: Audit
-- Verify Search Console and indexing.
-- Identify top business pages and queries.
-- Separate brand and non-brand demand.
-- Check technical blockers and mobile usability.
-
-### Week 2: Research
-- Map target topics to questions.
-- Review SERP and answer surfaces.
-- Identify cited competitors and third-party sources.
-- Prioritize 5-10 opportunities.
-
-### Week 3: Content
-- Optimize 3-5 existing pages.
-- Add direct answers, proof, internal links, and FAQ.
-- Create 1-3 missing high-value pages.
-
-### Week 4: Authority and Measurement
-- Set SEO and AEO KPIs.
-- Track target questions across answer surfaces.
-- Identify mention/citation opportunities.
-- Plan distribution through owned and third-party channels.
-```

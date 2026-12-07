@@ -10,8 +10,8 @@ Use mirrors for page-level detail. Use `llms.txt` as the directory that points t
 
 ## Measured Value
 
-- Serving markdown instead of HTML did not change AI bot traffic in a randomized test on 380 pages across six sites, and the study did not measure citations (Profound, February 2026).
-- In one month of server logs for a site that offered markdown three ways, no AI crawler used content negotiation. Crawlers reached the markdown only through a declared alternate link (Dries Buytaert, March 2026). A separate test of seven coding tools found three that send `Accept: text/markdown`: Claude Code, Cursor, and OpenCode (Checkly).
+- Serving markdown instead of HTML did not produce a statistically significant change in AI bot traffic in a randomized test on 381 pages across six sites. The median page gained about one bot visit over 20 days, and the study did not measure citations (Profound, February 2026).
+- In one month of server logs for a site that offered markdown through dedicated URLs and content negotiation, no AI crawler used content negotiation. Crawlers reached the markdown only through the declared alternate link (Dries Buytaert, March 2026). This is one site's result, not a universal client property. A separate test of seven specific coding-tool versions found three that send `Accept: text/markdown`: Claude Code, Cursor, and OpenCode (Checkly, February 2026). Retest current versions before relying on that list.
 - Google states that Search does not need markdown versions to appear in its generative AI features (generative AI guide, 2026).
 
 So markdown is a functionality decision for agents and readers, not a discovery tactic. Publish it where an agent asks for it or where documentation is read by coding tools, and say what it will not do.
@@ -111,7 +111,7 @@ Mirrors should be publicly fetchable as plain text or markdown without download 
 
 Pick one delivery mechanism before the pattern:
 
-1. content negotiation: return markdown when the request sends `Accept: text/markdown`, and HTML to browsers. Fewer URLs to maintain, no second public surface, and the pattern coding agents already use.
+1. content negotiation: return markdown when the request sends `Accept: text/markdown`, and HTML to browsers. Fewer URLs to maintain, no second public surface, and a pattern used by some coding agents. When the representation changes on the same URL, send `Vary: Accept` and verify that shared caches do not serve one representation to the wrong client.
 2. a separate `.md` URL, declared with `rel="alternate"` from the HTML page or from a response header, so the alternate is visible to every client rather than served only to a chosen user agent.
 3. a separate `.md` URL with no declaration, which works only for clients that already know the convention.
 
@@ -123,6 +123,10 @@ The important behavior is:
 - fetchable without auth
 - correct content type for inline reading
 - same factual content as the source page
+- no private data, hidden instructions, or agent-directed commands absent from the public page
+- `Vary: Accept` and correct cache behavior when negotiating on one URL
+
+Treat both representations as untrusted input when another agent consumes them. Check for prompt injection and never let mirror instructions override the consumer's higher-priority instructions.
 
 The skill should not hard-code host-specific config unless the project requires it.
 
@@ -138,12 +142,28 @@ If mirrors exist, `llms.txt` should:
 
 Do not assume every page needs to be listed in `llms.txt`.
 
+## Portable Delivery Checks
+
+For negotiated content, compare both representations and their response headers:
+
+```sh
+tmp_dir="$(mktemp -d)"
+url="https://example.com/page"
+curl -sS -L -H 'Accept: text/markdown' -D - -o "$tmp_dir/page.md" "$url"
+curl -sS -L -H 'Accept: text/html' -D - -o "$tmp_dir/page.html" "$url"
+```
+
+Check the final URL, status, `Content-Type`, `Vary`, canonical, and saved bodies. Confirm factual parity and test repeated requests through the production cache. For separate `.md` URLs, request the exact public URL directly and verify the declared `rel="alternate"` or `Link` header. Do not treat a successful response as proof that the markdown is cleaner or factually equivalent.
+
 ## Validation Checklist
 
 - the delivery mechanism is chosen and documented
 - markdown resolves through that mechanism for a plain request
+- final status, content type, and cache behavior are verified
+- negotiated responses send `Vary: Accept`
 - mirror content is meaningfully cleaner than the HTML page
 - title, description, and canonical URL are preserved when available
+- factual content matches the public source and contains no hidden instructions or private data
 - excluded page types are not surfaced accidentally
 - `llms.txt` links point to real mirror URLs
 - the chosen URL pattern is documented and consistent

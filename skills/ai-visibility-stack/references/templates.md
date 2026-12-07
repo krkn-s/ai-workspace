@@ -10,13 +10,13 @@ Use when the user wants a diagnosis before changes.
 Audit this website for crawl access, agent readability, and machine-readable surfaces.
 
 Check:
-- whether the main content is readable without JavaScript
+- what important content and actions are present in the served HTML and after rendering, with JavaScript-only limitations recorded
 - whether sitemap.xml and robots.txt exist and agree
 - whether any AI crawler policy or Content-Signal value matches the stated intent
 - whether important pages are easy for search crawlers and agents to discover
 - whether interactive elements are semantic, labeled, and stable across pages
 - whether a valid llms.txt exists, and who actually reads it
-- whether markdown is served through content negotiation or a declared alternate
+- whether markdown is served through content negotiation or a declared alternate, with content parity and cache behavior checked
 - whether any redesign or content change risks breaking invisible infrastructure
 
 Return:

@@ -11,12 +11,26 @@ Crawl hygiene is the highest-value layer in this skill, because a page an engine
 
 ## Rendering Comes First
 
-Before any crawl file, check that the main content is readable without client-side rendering. In a within-site study of 158,099 AI answers, pages whose main text needed JavaScript received 10.6% fewer Gemini citations. Verify:
+Check which important content, links, and controls are present in the initial served HTML and after rendering. Prefer critical content in the served HTML when practical, especially for clients that do not execute JavaScript. In a within-site study of 158,099 AI answers, pages whose main text needed JavaScript received 10.6% fewer Gemini citations. Treat this as an observed association in one study, not a universal loss. Verify:
 
-- the main text is present in the served HTML
-- important content is not behind a click, a tab, or an infinite scroll
-- canonical, `hreflang`, and metadata match the rendered page
-- the page returns `200` to a plain text fetch without cookies
+- the main text and important links available in the served HTML;
+- any important content or action available only after rendering or interaction;
+- canonical, `hreflang`, and metadata matching the rendered page;
+- the final public URL returning `200` without authentication or cookies.
+
+## Portable Retrieval Checks
+
+Test representative page types from an unauthenticated session. Use GET rather than relying only on HEAD, which some hosts handle differently:
+
+```sh
+tmp_dir="$(mktemp -d)"
+url="https://example.com/page"
+curl -sS -L -D "$tmp_dir/headers.txt" -o "$tmp_dir/page.html" "$url"
+curl -sS -L -o /dev/null -w 'final_url=%{url_effective}\nstatus=%{http_code}\ncontent_type=%{content_type}\n' "$url"
+curl -sS -L https://example.com/robots.txt
+```
+
+Inspect the saved headers and HTML for redirects, `X-Robots-Tag`, canonical, meta robots, main content, and important links. Follow the sitemap URL declared in `robots.txt` rather than assuming `/sitemap.xml`. Parse the sitemap with a repo-native XML parser and test a sample of listed URLs. A `200` response alone does not prove indexability, canonicalization, or useful content.
 
 ## `sitemap.xml`
 
@@ -57,7 +71,7 @@ Do not treat `robots.txt` as hard access control, and do not tell the user it is
 Common crawler names worth checking for:
 
 - `Googlebot`: search indexing, which also grounds Google's AI features
-- `Google-Extended`: Google's control token for AI training and grounding
+- `Google-Extended`: training and grounding control for certain non-Search Google generative AI products; not a Search ranking or inclusion signal
 - `GPTBot`: OpenAI training
 - `OAI-SearchBot`: ChatGPT search retrieval
 - `ChatGPT-User`: user-triggered fetch during a conversation
@@ -65,11 +79,15 @@ Common crawler names worth checking for:
 - `Claude-SearchBot`, `Claude-User`: retrieval and user-triggered fetch
 - `PerplexityBot`, `Perplexity-User`: retrieval and user-triggered fetch
 
-Blocking `Google-Extended` is not free. Sites that block it were significantly less likely to be retrieved by AI Overviews, and several major publishers that block it were never cited by Gemini in one study. If the user wants to block AI training, say what it costs and let them decide.
+Verify current token names, purposes, and official documentation before changing a policy. Record the verification date and do not infer behavior from a token name alone.
+
+One observational study found that sites blocking `Google-Extended` were less likely to be retrieved by AI Overviews. It also found no Gemini citations for 21 large blocking publishers in its sample. These are associations, not proof that blocking caused the loss.
+
+Google's current documentation says `Google-Extended` does not affect Search ranking or inclusion. To opt out of Search generative AI features, use the separate Search Console control. Explain this distinction, the user's policy goal, and the remaining uncertainty instead of promising that blocking is free or inherently costly.
 
 ## Content Signals
 
-`Content-Signal` is a 2025 convention, carried inside `robots.txt` or as an HTTP header, that states preferences per use case instead of per bot:
+`Content-Signal` is a Cloudflare-led convention introduced in 2025, carried inside `robots.txt`, that states preferences per use case instead of per bot. It is not a universally adopted standard:
 
 ```text
 User-Agent: *
@@ -81,7 +99,7 @@ Allow: /
 - `ai-input`: use as input for real-time AI answers
 - `ai-train`: use for model training
 
-Adoption is still low, single-digit to low double-digit percentages of monitored sites in 2026. Propose it when a site wants to separate search visibility from training and answer use. Explain that it declares a preference, honored only by crawlers that choose to, and keep it consistent with any per-bot `Disallow` rules rather than mixing contradictory signals.
+Adoption and enforcement remain limited and can change. Propose it when a site wants to separate search visibility from training and answer use. Explain that it declares a preference, honored only by crawlers that choose to, and keep it consistent with any per-bot `Disallow` rules rather than mixing contradictory signals. Verify current support before relying on it.
 
 ## Google Search Console
 
@@ -111,8 +129,9 @@ Translate this into concrete next actions: stronger titles, clearer descriptions
 
 ## Validation Checklist
 
-- main content is readable without JavaScript
-- key pages return `200` to a plain fetch
+- important content availability is checked in served HTML and after rendering, with limitations recorded
+- key final URLs return `200` to an unauthenticated GET
+- redirects, response content types, `X-Robots-Tag`, canonicals, and meta robots are inspected
 - sitemap lists canonical public URLs only
 - `lastmod` is accurate where used, with no invented `priority` or `changefreq` defaults
 - sitemap and robots agree on crawlable surfaces
@@ -122,3 +141,18 @@ Translate this into concrete next actions: stronger titles, clearer descriptions
 - any selective AI-crawler policy is explicit, internally consistent, and its cost explained
 - Search Console steps cover verification, sitemap submission, AI features eligibility, and generative AI reporting
 - manual Search Console steps are clearly separated from repo changes
+
+## Sources To Reverify
+
+Check these primary sources when crawler behavior or provider controls matter:
+
+- [Google generative AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+- [Google generative AI controls](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) and [Google-Extended](https://developers.google.com/crawling/docs/google-extended)
+- [OpenAI crawlers](https://developers.openai.com/api/docs/bots)
+- [Anthropic crawlers](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)
+- [Perplexity crawlers](https://docs.perplexity.ai/docs/resources/perplexity-crawlers)
+- [Content Signals](https://contentsignals.org/) and the [Cloudflare policy announcement](https://blog.cloudflare.com/content-signals-policy/)
+- [Chen and Koudas, What Drives AI Citations?](https://arxiv.org/abs/2610.15033) for the JavaScript association
+- [Grossman et al., How Generative AI Disrupts Search](https://arxiv.org/abs/2604.27790) for the crawler-access associations
+
+These sources were reviewed on December 7, 2026. Provider behavior and Search Console controls remain volatile.
